@@ -545,6 +545,29 @@ textarea.inp { border-radius: 20px; padding-block: .8rem; }
 .syncstatus[data-s="syncing"]::before { background: var(--accent); }
 .syncstatus[data-s="offline"]::before, .syncstatus[data-s="error"]::before { background: var(--warn); }
 .syncstatus[data-s="conflict"]::before { background: var(--danger); }
+
+/* Info icons, settings groups, color dots */
+.titlerow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.titlerow .h2, .titlerow b { margin: 0; }
+.infowrap { position: relative; display: inline-flex; vertical-align: middle; }
+.info { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 1px solid var(--glass-line); background: var(--field); color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.info:hover, .info[aria-expanded="true"] { color: var(--ink); background: var(--field-hover); }
+.info svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.info-pop { position: absolute; z-index: 60; top: calc(100% + 8px); left: -4px; width: min(320px, calc(100vw - 56px)); padding: 12px 14px; border-radius: 16px; background: var(--surface-solid); border: 1px solid var(--glass-line); box-shadow: var(--shadow); color: var(--ink); font-size: 13px; line-height: 1.5; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.infowrap.right .info-pop { left: auto; right: -4px; }
+.card:has(.info[aria-expanded="true"]) { position: relative; z-index: 30; }
+.hascorner { position: relative; }
+.infocorner { position: absolute; top: 16px; right: 16px; z-index: 2; }
+.sgroup { display: flex; flex-direction: column; gap: 20px; }
+.sgroup + .sgroup { margin-top: 12px; }
+.gtitle { margin: 8px 0 0; padding-inline: 4px; font-size: 1.15rem; font-weight: 500; color: var(--ink); }
+.namewrap { position: relative; }
+.namewrap .inp { padding-left: 3.1rem; }
+input.swatch { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); z-index: 1; width: 24px; height: 24px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
+input.swatch::-webkit-color-swatch-wrapper { padding: 0; }
+input.swatch::-webkit-color-swatch { border: 2px solid rgba(255, 255, 255, .9); border-radius: 50%; box-shadow: 0 0 0 1px var(--line-strong); }
+input.swatch::-moz-color-swatch { border: 2px solid rgba(255, 255, 255, .9); border-radius: 50%; }
+.mfields .hint { display: none; }
 </style>
 <script>try{var t=localStorage.getItem('dailyledger.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
@@ -591,9 +614,10 @@ textarea.inp { border-radius: 20px; padding-block: .8rem; }
               <div class="hint" id="mHint"></div>
               <div class="err" id="eMethod"></div>
               <div class="newbox" id="newBox" hidden>
+                <div class="titlerow" style="grid-column:1/-1"><b>Nuevo método de pago</b><span class="infowrap "><button type="button" class="info" aria-label="Más información" aria-expanded="false" aria-controls="inf-newbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button><span class="info-pop" id="inf-newbox" role="note" hidden>Solo para tarjetas de crédito. El día de corte (1 a 31) agrupa los gastos por ciclo del estado de cuenta; déjalo vacío para usar meses naturales. El día límite de pago es cuando hay que pagar el estado de cuenta.</span></span></div>
                 <div class="field" style="grid-column:1/-1">
                   <label for="nName">Nombre</label>
-                  <input class="inp" id="nName" maxlength="24" placeholder="p. ej. HSBC">
+                  <div class="namewrap"><input class="swatch" type="color" id="nColor" aria-label="Color del método" value="#3c9a5f"><input class="inp" id="nName" maxlength="24" placeholder="p. ej. HSBC"></div>
                   <div class="err" id="eNName"></div>
                 </div>
                 <div class="field">
@@ -606,7 +630,6 @@ textarea.inp { border-radius: 20px; padding-block: .8rem; }
                   <input class="inp" id="nDue" type="number" min="1" max="31" inputmode="numeric" placeholder="Ninguno">
                   <div class="err" id="eNDue"></div>
                 </div>
-                <div class="hint" style="grid-column:1/-1">Solo para tarjetas de crédito. El día de corte (1 a 31) agrupa los gastos por ciclo del estado de cuenta; déjalo vacío para usar meses naturales. El día límite de pago es cuando hay que pagar el estado de cuenta.</div>
                 <div class="actions">
                   <button class="btn small" type="button" id="btnNewCancel">Cancelar</button>
                   <button class="btn small primary" type="button" id="btnNewSave">Guardar método</button>
@@ -685,7 +708,7 @@ textarea.inp { border-radius: 20px; padding-block: .8rem; }
       </div>
 
       <div class="card pad" id="payPanel" hidden>
-        <div class="sidehead"><h2 class="h2">Pagos de tarjeta</h2><span class="sub">Estados de cuenta cerrados que aún falta pagar</span></div>
+        <div class="sidehead"><h2 class="h2">Pagos de tarjeta</h2><span class="infowrap "><button type="button" class="info" aria-label="Más información" aria-expanded="false" aria-controls="inf-pay"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button><span class="info-pop" id="inf-pay" role="note" hidden>Estados de cuenta cerrados que aún falta pagar.</span></span></div>
         <ul class="payrows" id="payList"></ul>
       </div>
 
@@ -699,7 +722,8 @@ textarea.inp { border-radius: 20px; padding-block: .8rem; }
         <ul class="ranges" id="pRanges" aria-label="Rango de fechas de cada método de pago en este periodo"></ul>
       </div>
 
-      <div class="card pad">
+      <div class="card pad hascorner">
+        <div class="infocorner"><span class="infowrap right"><button type="button" class="info" aria-label="Más información" aria-expanded="false" aria-controls="inf-filter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button><span class="info-pop" id="inf-filter" role="note" hidden>Elige un método de pago para filtrar la tabla. Vuelve a elegirlo para mostrar todo.</span></span></div>
         <div class="total">
           <div>
             <span class="lbl" id="oLabel">Total del periodo</span>
@@ -709,7 +733,6 @@ textarea.inp { border-radius: 20px; padding-block: .8rem; }
         </div>
         <div class="share" id="oShare" aria-hidden="true"></div>
         <div class="mgrid" id="oMethods"></div>
-        <p class="hint" style="margin-top:12px">Elige un método de pago para filtrar la tabla. Vuelve a elegirlo para mostrar todo.</p>
       </div>
 
       <div class="card acc open" style="overflow:hidden">
@@ -754,111 +777,110 @@ textarea.inp { border-radius: 20px; padding-block: .8rem; }
     <!-- ================= Settings ================= -->
     <section id="view-setup" class="view" aria-label="Ajustes" hidden>
       <h1 class="pagetitle">Ajustes</h1>
-      <div class="card pad">
-        <div class="stack">
-          <div>
-            <h2 class="h2">Tema</h2>
-          </div>
-          <div class="seg" role="radiogroup" aria-label="Tema">
-            <input type="radio" name="theme" id="thLight" value="light"><label for="thLight">Claro</label>
-            <input type="radio" name="theme" id="thDark" value="dark"><label for="thDark">Oscuro</label>
-            <input type="radio" name="theme" id="thSystem" value="system" checked><label for="thSystem">Sistema</label>
+
+      <div class="sgroup" aria-labelledby="gPagos">
+        <h2 class="gtitle" id="gPagos">Pagos</h2>
+
+        <div class="card pad">
+          <div class="stack">
+            <div class="titlerow"><h3 class="h2">Métodos de pago</h3><span class="infowrap "><button type="button" class="info" aria-label="Más información" aria-expanded="false" aria-controls="inf-methods"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button><span class="info-pop" id="inf-methods" role="note" hidden>Si le pones día de corte a una tarjeta, sus gastos se agrupan por ciclo del estado de cuenta. Sin día de corte, se agrupan por mes natural. El día límite de pago es cuando hay que pagar el estado de cuenta; es el primer día así después del corte. En los meses más cortos se usa su último día. Cambiar estos ajustes nunca edita ni borra tus gastos. Un estado de cuenta marcado como pagado sigue marcado solo mientras su fecha de corte no cambie.</span></span></div>
+            <ul class="mlist" id="mList"></ul>
           </div>
         </div>
-      </div>
 
-      <div class="card pad">
-        <div class="stack">
-          <div>
-            <h2 class="h2">Métodos de pago</h2>
-          </div>
-          <ul class="mlist" id="mList"></ul>
-        </div>
-      </div>
-
-      <div class="card pad">
-        <div class="stack">
-          <div><h2 class="h2">Recordatorios de pago</h2><p class="sub">Avísame cuando un pago de tarjeta esté cerca. Los pagos vencidos siempre se señalan.</p></div>
-          <div class="field" style="max-width:260px">
-            <label for="warnDays">Días antes de la fecha límite</label>
-            <input class="inp" id="warnDays" type="number" min="0" max="30" inputmode="numeric">
-            <div class="err" id="eWarn"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card pad">
-        <form id="addMethodForm" class="stack" novalidate autocomplete="off">
-          <h2 class="h2">Agregar un método de pago</h2>
-          <div class="mfields" style="max-width:720px">
-            <div class="field">
-              <label for="sName">Nombre</label>
-              <input class="inp" id="sName" maxlength="24" placeholder="p. ej. Tarjeta Liverpool">
-              <div class="err" id="eSName"></div>
+        <div class="card pad">
+          <form id="addMethodForm" class="stack" novalidate autocomplete="off">
+            <div class="titlerow"><h3 class="h2">Agregar un método de pago</h3><span class="infowrap "><button type="button" class="info" aria-label="Más información" aria-expanded="false" aria-controls="inf-add"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button><span class="info-pop" id="inf-add" role="note" hidden>Solo para tarjetas de crédito. El día de corte (1 a 31) agrupa los gastos por ciclo del estado de cuenta; déjalo vacío para usar meses naturales. El día límite de pago es cuando hay que pagar el estado de cuenta.</span></span></div>
+            <div class="mfields" style="max-width:720px">
+              <div class="field">
+                <label for="sName">Nombre</label>
+                <div class="namewrap"><input class="swatch" type="color" id="sColor" aria-label="Color del método" value="#3c9a5f"><input class="inp" id="sName" maxlength="24" placeholder="p. ej. Tarjeta Liverpool"></div>
+                <div class="err" id="eSName"></div>
+              </div>
+              <div class="field">
+                <label for="sClose">Día de corte</label>
+                <input class="inp" id="sClose" type="number" min="1" max="31" inputmode="numeric" placeholder="Ninguno">
+                <div class="err" id="eSClose"></div>
+              </div>
+              <div class="field">
+                <label for="sDue">Día límite de pago</label>
+                <input class="inp" id="sDue" type="number" min="1" max="31" inputmode="numeric" placeholder="Ninguno">
+                <div class="err" id="eSDue"></div>
+              </div>
             </div>
-            <div class="field">
-              <label for="sClose">Día de corte del estado de cuenta</label>
-              <input class="inp" id="sClose" type="number" min="1" max="31" inputmode="numeric" placeholder="Ninguno">
-              <div class="err" id="eSClose"></div>
-            </div>
-            <div class="field">
-              <label for="sDue">Día límite de pago</label>
-              <input class="inp" id="sDue" type="number" min="1" max="31" inputmode="numeric" placeholder="Ninguno">
-              <div class="err" id="eSDue"></div>
+            <div><button class="btn primary" type="submit">Agregar método</button></div>
+          </form>
+        </div>
+
+        <div class="card pad">
+          <div class="stack">
+            <div class="titlerow"><h3 class="h2">Recordatorios de pago</h3><span class="infowrap "><button type="button" class="info" aria-label="Más información" aria-expanded="false" aria-controls="inf-warn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button><span class="info-pop" id="inf-warn" role="note" hidden>Avísame cuando un pago de tarjeta esté cerca. Los pagos vencidos siempre se señalan.</span></span></div>
+            <div class="field" style="max-width:340px">
+              <label for="warnDays">Días antes de la fecha límite</label>
+              <input class="inp" id="warnDays" type="number" min="0" max="30" inputmode="numeric">
+              <div class="err" id="eWarn"></div>
             </div>
           </div>
-          <div><button class="btn primary" type="submit">Agregar método</button></div>
-        </form>
-      </div>
-
-      <div class="card pad" id="archivedCard" hidden>
-        <div class="stack">
-          <div><h2 class="h2">Métodos eliminados</h2><p class="sub">Sus gastos se quedan en tu historial y en el Resumen. Restaura uno para volver a usarlo en gastos nuevos.</p></div>
-          <ul class="archived" id="archivedList"></ul>
         </div>
-      </div>
 
-      <div class="card pad" id="syncCard">
-        <div class="stack">
-          <div>
-            <h2 class="h2">Sincronización con Google Sheets</h2>
-            <p class="sub">Guarda una copia de tus datos en tu hoja de Google y úsalos en otros navegadores y dispositivos. Necesitas el script de Apps Script publicado como aplicación web. La URL y la clave se guardan solo en este navegador.</p>
-          </div>
-          <div class="field">
-            <label for="syncUrl">URL de la aplicación web</label>
-            <input class="inp" id="syncUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
-          </div>
-          <div class="field">
-            <label for="syncToken">Clave</label>
-            <input class="inp" id="syncToken" type="password" autocomplete="off" spellcheck="false" placeholder="La misma que pusiste en TOKEN">
-          </div>
-          <div class="err" id="eSync"></div>
-          <p class="sub syncstatus" id="syncStatus" role="status"></p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn primary" type="button" id="syncSave">Conectar</button>
-            <button class="btn" type="button" id="syncNow">Sincronizar ahora</button>
-            <button class="btn" type="button" id="syncOff">Desconectar</button>
-          </div>
-          <div id="syncConflict" style="display:flex;gap:8px;flex-wrap:wrap" hidden>
-            <button class="btn" type="button" id="syncUseRemote">Usar los datos de la hoja</button>
-            <button class="btn" type="button" id="syncUseLocal">Usar los de este dispositivo</button>
+        <div class="card pad" id="archivedCard" hidden>
+          <div class="stack">
+            <div class="titlerow"><h3 class="h2">Métodos eliminados</h3><span class="infowrap "><button type="button" class="info" aria-label="Más información" aria-expanded="false" aria-controls="inf-arch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button><span class="info-pop" id="inf-arch" role="note" hidden>Sus gastos se quedan en tu historial y en el Resumen. Puedes restaurar un método durante los 7 días siguientes a eliminarlo; después ya no se puede restaurar.</span></span></div>
+            <ul class="archived" id="archivedList"></ul>
           </div>
         </div>
       </div>
 
-      <div class="card pad">
-        <div class="stack">
-          <div>
-            <h2 class="h2">Respaldo</h2>
-            <p class="sub">Tus datos se guardan solo en este navegador. Copia un respaldo para tener una segunda copia, o pega uno aquí para restaurarlo.</p>
+      <div class="sgroup" aria-labelledby="gSistema">
+        <h2 class="gtitle" id="gSistema">Sistema</h2>
+
+        <div class="card pad" id="syncCard">
+          <div class="stack">
+            <div class="titlerow"><h3 class="h2">Sincronización con Google Sheets</h3><span class="infowrap "><button type="button" class="info" aria-label="Más información" aria-expanded="false" aria-controls="inf-sync"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button><span class="info-pop" id="inf-sync" role="note" hidden>Guarda una copia de tus datos en tu hoja de Google y úsalos en otros navegadores y dispositivos. Necesitas el script de Apps Script publicado como aplicación web. La URL y la clave se guardan solo en este navegador.</span></span></div>
+            <div class="field">
+              <label for="syncUrl">URL de la aplicación web</label>
+              <input class="inp" id="syncUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+            </div>
+            <div class="field">
+              <label for="syncToken">Clave</label>
+              <input class="inp" id="syncToken" type="password" autocomplete="off" spellcheck="false" placeholder="La misma que pusiste en TOKEN">
+            </div>
+            <div class="err" id="eSync"></div>
+            <p class="sub syncstatus" id="syncStatus" role="status"></p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn primary" type="button" id="syncSave">Conectar</button>
+              <button class="btn" type="button" id="syncNow">Sincronizar ahora</button>
+              <button class="btn" type="button" id="syncOff">Desconectar</button>
+            </div>
+            <div id="syncConflict" style="display:flex;gap:8px;flex-wrap:wrap" hidden>
+              <button class="btn" type="button" id="syncUseRemote">Usar los datos de la hoja</button>
+              <button class="btn" type="button" id="syncUseLocal">Usar los de este dispositivo</button>
+            </div>
           </div>
-          <label class="sr" for="bkText">Texto del respaldo</label>
-          <textarea class="inp" id="bkText" spellcheck="false" placeholder="Pulsa Copiar respaldo, o pega aquí un respaldo y pulsa Restaurar."></textarea>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn" type="button" id="btnBackup">Copiar respaldo</button>
-            <button class="btn" type="button" id="btnRestore">Restaurar desde texto</button>
+        </div>
+
+        <div class="card pad">
+          <div class="stack">
+            <div class="titlerow"><h3 class="h2">Respaldo</h3><span class="infowrap "><button type="button" class="info" aria-label="Más información" aria-expanded="false" aria-controls="inf-backup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button><span class="info-pop" id="inf-backup" role="note" hidden>Tus datos se guardan solo en este navegador. Copia un respaldo para tener una segunda copia, o pega uno aquí para restaurarlo.</span></span></div>
+            <label class="sr" for="bkText">Texto del respaldo</label>
+            <textarea class="inp" id="bkText" spellcheck="false" placeholder="Pulsa Copiar respaldo, o pega aquí un respaldo y pulsa Restaurar."></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn" type="button" id="btnBackup">Copiar respaldo</button>
+              <button class="btn" type="button" id="btnRestore">Restaurar desde texto</button>
+            </div>
+            <div class="err" id="eBackup"></div>
           </div>
-          <div class="err" id="eBackup"></div>
+        </div>
+
+        <div class="card pad">
+          <div class="stack">
+            <div class="titlerow"><h3 class="h2">Tema</h3><span class="infowrap "><button type="button" class="info" aria-label="Más información" aria-expanded="false" aria-controls="inf-theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button><span class="info-pop" id="inf-theme" role="note" hidden>Elige cómo se ve la app. “Sistema” sigue el tema de tu dispositivo.</span></span></div>
+            <div class="seg" role="radiogroup" aria-label="Tema">
+              <input type="radio" name="theme" id="thLight" value="light"><label for="thLight">Claro</label>
+              <input type="radio" name="theme" id="thDark" value="dark"><label for="thDark">Oscuro</label>
+              <input type="radio" name="theme" id="thSystem" value="system" checked><label for="thSystem">Sistema</label>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1066,7 +1088,8 @@ function normalize(d) {
       closingDay: Number.isInteger(c) && c >= 1 && c <= 31 ? c : null,
       dueDay: Number.isInteger(du) && du >= 1 && du <= 31 ? du : null,
       color: typeof m.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(m.color) ? m.color : PALETTE[i % PALETTE.length],
-      archived: !!m.archived, createdAt: Number(m.createdAt) || Date.now()
+      archived: !!m.archived, archivedAt: m.archived ? (Number(m.archivedAt) > 0 ? Number(m.archivedAt) : (archStamp = true, Date.now())) : null,
+      createdAt: Number(m.createdAt) || Date.now()
     });
   });
   const ids = new Set();
@@ -1079,7 +1102,7 @@ function normalize(d) {
     if (!seen.has(mid)) {
       if (!seen.has('unknown')) {
         seen.add('unknown');
-        out.methods.push({ id: 'unknown', name: 'Desconocido', closingDay: null, dueDay: null, color: PALETTE[7], archived: true, createdAt: Date.now() });
+        out.methods.push({ id: 'unknown', name: 'Desconocido', closingDay: null, dueDay: null, color: PALETTE[7], archived: true, archivedAt: 1, createdAt: Date.now() });
       }
       mid = 'unknown';
     }
@@ -1135,6 +1158,7 @@ function normalize(d) {
    the statement it belongs to. Nothing is created or deleted, amounts stay as they are, and the
    "paid" marks are not touched, so a statement that was not paid stays pending. */
 let migrated = false;
+let archStamp = false;
 function migrateCycleDates(d) {
   const closing = function (id) { const m = d.methods.find(function (x) { return x.id === id; }); return m && m.closingDay || null; };
   d.installments.forEach(function (p) {
@@ -1632,13 +1656,14 @@ const Model = {
     if (data.methods.some(function (m) { return m.id !== exceptId && m.name.toLowerCase() === n.toLowerCase(); })) return { error: 'Ya existe un método con ese nombre.' };
     return { value: n };
   },
-  addMethod(name, closingRaw, dueRaw) {
+  nextColor() { return PALETTE[data.methods.length % PALETTE.length]; },
+  addMethod(name, closingRaw, dueRaw, colorRaw) {
     const errors = {};
     const n = this.checkName(name); if (n.error) errors.name = n.error;
     const c = this.parseClosing(closingRaw); if (c.error) errors.closing = c.error;
     const du = this.parseClosing(dueRaw); if (du.error) errors.due = du.error;
     if (Object.keys(errors).length) return { ok: false, errors: errors };
-    const m = { id: uid(), name: n.value, closingDay: c.value, dueDay: du.value, color: PALETTE[data.methods.length % PALETTE.length], archived: false, createdAt: Date.now() };
+    const m = { id: uid(), name: n.value, closingDay: c.value, dueDay: du.value, color: /^#[0-9a-fA-F]{6}$/.test(colorRaw || '') ? colorRaw.toLowerCase() : this.nextColor(), archived: false, archivedAt: null, createdAt: Date.now() };
     data.methods.push(m);
     commit('method');
     return { ok: true, method: m };
@@ -1649,6 +1674,7 @@ const Model = {
     if ('name' in patch) { const n = this.checkName(patch.name, id); if (n.error) errors.name = n.error; else next.name = n.value; }
     if ('closingDay' in patch) { const c = this.parseClosing(patch.closingDay); if (c.error) errors.closing = c.error; else next.closingDay = c.value; }
     if ('dueDay' in patch) { const c = this.parseClosing(patch.dueDay); if (c.error) errors.due = c.error; else next.dueDay = c.value; }
+    if ('color' in patch) { if (/^#[0-9a-fA-F]{6}$/.test(patch.color || '')) next.color = patch.color.toLowerCase(); else errors.color = 'Color no válido.'; }
     if (Object.keys(errors).length) return { ok: false, errors: errors };
     Object.assign(m, next);
     commit('method-edit');
@@ -1659,12 +1685,14 @@ const Model = {
     const m = this.methodById(id);
     if (!m || m.archived) return { ok: false };
     if (this.activeMethods().length <= 1) return { ok: false, error: 'Deja al menos un método de pago activo.' };
-    m.archived = true;
+    m.archived = true; m.archivedAt = Date.now();
     if (data.defaultMethodId === id) data.defaultMethodId = this.activeMethods()[0].id;
     commit('method');
     return { ok: true };
   },
-  restoreMethod(id) { const m = this.methodById(id); if (m) { m.archived = false; commit('method'); } },
+  isRestorable(m) { return !!(m && m.archived && m.archivedAt && Date.now() - m.archivedAt <= 7 * 86400000); },
+  restorableMethods() { return data.methods.filter(function (m) { return Model.isRestorable(m); }); },
+  restoreMethod(id) { const m = this.methodById(id); if (!this.isRestorable(m)) return false; m.archived = false; m.archivedAt = null; commit('method'); return true; },
 
   /* ---- Card payments ---- */
   periodTotals(methodId, period) {
@@ -1808,6 +1836,22 @@ function badges(e) {
   const m = Model.methodById(e.methodId);
   if (m && m.closingDay && m.dueDay) s += Model.paidOn(m.id, Billing.periodFor(e.date, m.closingDay).end) ? '<span class="tag ok">Pagado</span>' : '<span class="tag">Pago pendiente</span>';
   return s;
+}
+
+/* What "latest" shows: things the person added. An MSI purchase or a recurring plan counts once; its monthly charges do not. */
+function latestEntries(tf, limit) {
+  const items = [];
+  data.expenses.forEach(function (e) {
+    if (e.installmentId || e.recurringId) return;
+    items.push({ type: 'normal', t: e.createdAt, desc: e.description, tags: badges(e), cents: Money.cents(e.amount), when: dFull(e.date), method: Model.methodById(e.methodId) });
+  });
+  data.installments.forEach(function (p) {
+    items.push({ type: 'msi', t: p.createdAt, desc: p.description, tags: '<span class="tag info">MSI ' + p.months + ' meses</span>', cents: Money.cents(p.total), when: dFull(p.purchaseDate), method: Model.methodById(p.methodId) });
+  });
+  data.recurring.forEach(function (r) {
+    items.push({ type: 'recurring', t: r.createdAt, desc: r.description, tags: '<span class="tag info">Recurrente</span>', cents: Money.cents(r.amount), when: 'Cada mes, día ' + r.day, method: Model.methodById(r.methodId) });
+  });
+  return items.filter(function (it) { return tf === 'all' || it.type === tf; }).sort(function (a, b) { return b.t - a.t; }).slice(0, limit);
 }
 
 const ui = { offset: 0, filter: null, typeFilter: 'all', sort: { key: 'date', dir: 'desc' }, type: 'normal', view: 'expenses' };
@@ -2004,12 +2048,12 @@ $('#fMethod').addEventListener('change', updateMethodHint);
 /* inline "new method" */
 function toggleNewBox(open) {
   $('#newBox').hidden = !open; $('#btnNewMethod').setAttribute('aria-expanded', String(open));
-  if (open) { $('#nName').focus(); } else { $('#nName').value = ''; $('#nClose').value = ''; $('#nDue').value = ''; setErr('nName', 'eNName', ''); setErr('nClose', 'eNClose', ''); setErr('nDue', 'eNDue', ''); }
+  if (open) { $('#nColor').value = Model.nextColor(); $('#nName').focus(); } else { $('#nName').value = ''; $('#nClose').value = ''; $('#nDue').value = ''; setErr('nName', 'eNName', ''); setErr('nClose', 'eNClose', ''); setErr('nDue', 'eNDue', ''); }
 }
 $('#btnNewMethod').addEventListener('click', function () { toggleNewBox($('#newBox').hidden); });
 $('#btnNewCancel').addEventListener('click', function () { toggleNewBox(false); $('#btnNewMethod').focus(); });
 function saveInlineMethod() {
-  const r = Model.addMethod($('#nName').value, $('#nClose').value, $('#nDue').value);
+  const r = Model.addMethod($('#nName').value, $('#nClose').value, $('#nDue').value, $('#nColor').value);
   setErr('nName', 'eNName', r.errors && r.errors.name);
   setErr('nClose', 'eNClose', r.errors && r.errors.closing);
   setErr('nDue', 'eNDue', r.errors && r.errors.due);
@@ -2030,13 +2074,10 @@ function renderLatest() {
     box.innerHTML = '<div class="empty"><div><strong>Aún no hay gastos.</strong><br>Agrega el primero con el formulario. O carga unos registros de ejemplo, claramente marcados, para ver cómo funciona el Resumen.</div><button class="btn small" type="button" id="btnSamples">Cargar datos de ejemplo</button></div>';
     return;
   }
-  const today = DateLib.today();
-  const last = data.expenses.filter(function (e) { return !(e.installmentId && e.date > today); })
-    .sort(function (a, b) { return b.createdAt - a.createdAt; }).slice(0, 6);
-  box.innerHTML = '<ul class="latest">' + last.map(function (e) {
-    const m = Model.methodById(e.methodId);
-    return '<li><span class="d">' + esc(e.description) + badges(e) + '</span><span class="a num">' + Money.format(Money.cents(e.amount)) + '</span>' +
-      '<span class="m">' + pill(m) + '<span class="num">' + dFull(e.date) + '</span></span></li>';
+  const last = latestEntries('all', 6);
+  box.innerHTML = '<ul class="latest">' + last.map(function (it) {
+    return '<li><span class="d">' + esc(it.desc) + it.tags + '</span><span class="a num">' + Money.format(it.cents) + '</span>' +
+      '<span class="m">' + pill(it.method) + '<span class="num">' + it.when + '</span></span></li>';
   }).join('') + '</ul>';
 }
 
@@ -2253,12 +2294,11 @@ function renderHome() {
   /* latest */
   const tf = ui.homeType || 'all';
   const r = $('input[name="hlfilter"][value="' + tf + '"]'); if (r) r.checked = true;
-  const last = data.expenses.filter(function (e) { return !(e.installmentId && e.date > today) && (tf === 'all' || typeOf(e) === tf); })
-    .sort(function (a, b) { return b.createdAt - a.createdAt; }).slice(0, 3);
-  $('#hLatest').innerHTML = last.length ? last.map(function (e) {
-    return '<li class="hl"><span class="hl-d">' + esc(e.description) + badges(e) + '</span><span class="hl-a num">' + Money.format(Money.cents(e.amount)) + '</span>' +
-      '<span class="hl-date num">' + dFull(e.date) + '</span><span class="hl-m">' + pill(Model.methodById(e.methodId)) + '</span></li>';
-  }).join('') : '<li class="hnone">' + (data.expenses.length ? 'No hay registros de este tipo.' : 'Aún no hay gastos. Agrega el primero con el formulario.') + '</li>';
+  const last = latestEntries(tf, 3);
+  $('#hLatest').innerHTML = last.length ? last.map(function (it) {
+    return '<li class="hl"><span class="hl-d">' + esc(it.desc) + it.tags + '</span><span class="hl-a num">' + Money.format(it.cents) + '</span>' +
+      '<span class="hl-date num">' + it.when + '</span><span class="hl-m">' + pill(it.method) + '</span></li>';
+  }).join('') : '<li class="hnone">' + (latestEntries('all', 1).length ? 'No hay registros de este tipo.' : 'Aún no hay gastos. Agrega el primero con el formulario.') + '</li>';
 }
 $$('input[name="hlfilter"]').forEach(function (r) { r.addEventListener('change', function () { if (r.checked) { ui.homeType = r.value; renderHome(); } }); });
 $('#hPrev').addEventListener('click', function () { $('#pPrev').click(); });
@@ -2555,34 +2595,36 @@ function renderSettings() {
   $('#warnDays').value = String(data.settings.warnDays);
   const list = $('#mList');
   list.innerHTML = Model.activeMethods().map(function (m) {
-    return '<li class="mrow" data-id="' + esc(m.id) + '"><div class="mfields">' +
-      '<div class="field"><label for="mn-' + esc(m.id) + '">Nombre</label><input class="inp" id="mn-' + esc(m.id) + '" data-field="name" maxlength="24" value="' + esc(m.name) + '" style="border-left:6px solid ' + m.color + '"><div class="err" id="mne-' + esc(m.id) + '"></div></div>' +
-      '<div class="field"><label for="mc-' + esc(m.id) + '">Día de corte del estado de cuenta</label><input class="inp" id="mc-' + esc(m.id) + '" data-field="closing" type="number" min="1" max="31" inputmode="numeric" placeholder="Ninguno" value="' + (m.closingDay || '') + '"><div class="err" id="mce-' + esc(m.id) + '"></div></div>' +
-      '<div class="field"><label for="md-' + esc(m.id) + '">Día límite de pago</label><input class="inp" id="md-' + esc(m.id) + '" data-field="due" type="number" min="1" max="31" inputmode="numeric" placeholder="Ninguno" value="' + (m.dueDay || '') + '"><div class="err" id="mde-' + esc(m.id) + '"></div></div>' +
-      '<div class="hint" data-hint>' + esc(closingText(m)) + '</div></div>' +
+    const id = esc(m.id);
+    return '<li class="mrow" data-id="' + id + '"><div class="mfields">' +
+      '<div class="field"><label for="mn-' + id + '">Nombre</label><div class="namewrap"><input class="swatch" type="color" id="mk-' + id + '" data-field="color" value="' + esc(m.color) + '" aria-label="Color de ' + esc(m.name) + '"><input class="inp" id="mn-' + id + '" data-field="name" maxlength="24" value="' + esc(m.name) + '"></div><div class="err" id="mne-' + id + '"></div></div>' +
+      '<div class="field"><label for="mc-' + id + '">Día de corte</label><input class="inp" id="mc-' + id + '" data-field="closing" type="number" min="1" max="31" inputmode="numeric" placeholder="Ninguno" value="' + (m.closingDay || '') + '"><div class="err" id="mce-' + id + '"></div></div>' +
+      '<div class="field"><label for="md-' + id + '">Día límite de pago</label><input class="inp" id="md-' + id + '" data-field="due" type="number" min="1" max="31" inputmode="numeric" placeholder="Ninguno" value="' + (m.dueDay || '') + '"><div class="err" id="mde-' + id + '"></div></div></div>' +
       '<div class="mside"><label class="defl"><input type="radio" name="defMethod" data-act="default"' + (Model.defaultMethod().id === m.id ? ' checked' : '') + '> Predeterminado</label>' +
       '<button class="lnk danger" type="button" data-act="archive">Eliminar</button></div></li>';
   }).join('');
-  const arch = Model.archivedMethods();
+  const arch = Model.restorableMethods();
   $('#archivedCard').hidden = arch.length === 0;
   $('#archivedList').innerHTML = arch.map(function (m) {
     const n = Model.countFor(m.id);
-    return '<li data-id="' + esc(m.id) + '"><span>' + pill(m) + ' <span class="hint">' + n + (n === 1 ? ' gasto conservado' : ' gastos conservados') + '</span></span><button class="btn small" type="button" data-act="restore">Restaurar</button></li>';
+    const left = Math.max(1, Math.ceil((m.archivedAt + 7 * 86400000 - Date.now()) / 86400000));
+    return '<li data-id="' + esc(m.id) + '"><span>' + pill(m) + ' <span class="hint">' + n + (n === 1 ? ' gasto conservado' : ' gastos conservados') + ' · se puede restaurar ' + (left === 1 ? 'hasta mañana' : 'por ' + left + ' días más') + '</span></span><button class="btn small" type="button" data-act="restore">Restaurar</button></li>';
   }).join('');
+  const sc = $('#sColor'); if (sc && !sc.dataset.touched) sc.value = Model.nextColor();
 }
 $('#mList').addEventListener('change', function (e) {
   const inp = e.target.closest('[data-field]'); if (!inp) return;
   const row = inp.closest('.mrow'), id = row.dataset.id;
   const field = inp.dataset.field;
-  const r = Model.updateMethod(id, field === 'name' ? { name: inp.value } : field === 'due' ? { dueDay: inp.value } : { closingDay: inp.value });
+  const r = Model.updateMethod(id, field === 'name' ? { name: inp.value } : field === 'color' ? { color: inp.value } : field === 'due' ? { dueDay: inp.value } : { closingDay: inp.value });
   const m = Model.methodById(id);
   setErr('mn-' + id, 'mne-' + id, r.errors && r.errors.name);
   setErr('mc-' + id, 'mce-' + id, r.errors && r.errors.closing);
   setErr('md-' + id, 'mde-' + id, r.errors && r.errors.due);
   if (!r.ok) return;
-  row.querySelector('[data-hint]').textContent = closingText(m);
-  inp.value = field === 'name' ? m.name : field === 'due' ? (m.dueDay || '') : (m.closingDay || '');
-  toast(field === 'name' ? 'Renombrado a ' + m.name
+  if (field !== 'color') inp.value = field === 'name' ? m.name : field === 'due' ? (m.dueDay || '') : (m.closingDay || '');
+  toast(field === 'color' ? 'Color de ' + m.name + ' actualizado'
+    : field === 'name' ? 'Renombrado a ' + m.name
     : field === 'due' ? (m.dueDay ? 'El pago de ' + m.name + ' vence el día ' + m.dueDay : m.name + ' no tiene día límite de pago')
     : (m.closingDay ? m.name + ' corta el día ' + m.closingDay : m.name + ' ahora usa meses naturales'));
 });
@@ -2603,16 +2645,19 @@ $('#mList').addEventListener('click', function (e) {
 });
 $('#archivedList').addEventListener('click', function (e) {
   const b = e.target.closest('[data-act="restore"]'); if (!b) return;
-  const id = b.closest('li').dataset.id; Model.restoreMethod(id); toast(Model.methodById(id).name + ' restaurado');
+  const id = b.closest('li').dataset.id, m = Model.methodById(id);
+  if (Model.restoreMethod(id)) toast(m.name + ' restaurado'); else { toast('Ya pasaron más de 7 días, este método ya no se puede restaurar.', 'error'); renderSettings(); }
 });
+$('#sColor').addEventListener('input', function () { this.dataset.touched = '1'; });
 $('#addMethodForm').addEventListener('submit', function (ev) {
   ev.preventDefault();
-  const r = Model.addMethod($('#sName').value, $('#sClose').value, $('#sDue').value);
+  const r = Model.addMethod($('#sName').value, $('#sClose').value, $('#sDue').value, $('#sColor').value);
   setErr('sName', 'eSName', r.errors && r.errors.name);
   setErr('sClose', 'eSClose', r.errors && r.errors.closing);
   setErr('sDue', 'eSDue', r.errors && r.errors.due);
   if (!r.ok) return;
   $('#sName').value = ''; $('#sClose').value = ''; $('#sDue').value = '';
+  delete $('#sColor').dataset.touched; $('#sColor').value = Model.nextColor();
   toast(r.method.name + ' agregado');
 });
 $('#warnDays').addEventListener('change', function (e) {
@@ -2688,7 +2733,7 @@ listeners.push(function (type) {
 window.addEventListener('storage', function (e) {
   if (e.key !== KEY) return;
   const l = Store.load();
-  if (l && !l.corrupt) { data = l; if (migrated) { Store.save(data); migrated = false; } emit('reload'); }
+  if (l && !l.corrupt) { data = l; if (migrated || archStamp) { Store.save(data); migrated = false; archStamp = false; } emit('reload'); }
 });
 
 /* ---- start ---- */
@@ -2699,7 +2744,7 @@ window.addEventListener('storage', function (e) {
     data = defaults(); Store.save(data);
   } else if (loaded) {
     data = loaded;
-    if (migrated) { Store.save(data); migrated = false; }
+    if (migrated || archStamp) { Store.save(data); migrated = false; archStamp = false; }
   } else {
     data = defaults(); Store.save(data);
   }
@@ -2747,6 +2792,24 @@ window.addEventListener('storage', function (e) {
       try { if (r.value === 'system') localStorage.removeItem(KEY); else localStorage.setItem(KEY, r.value); } catch (e) {}
     });
   });
+})();
+
+/* Info popovers: one open at a time; close on outside click or Escape */
+(function () {
+  function closeAll(except) {
+    Array.prototype.forEach.call(document.querySelectorAll('.info[aria-expanded="true"]'), function (b) {
+      if (b === except) return;
+      b.setAttribute('aria-expanded', 'false'); document.getElementById(b.getAttribute('aria-controls')).hidden = true;
+    });
+  }
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('.info');
+    if (!b) { if (!e.target.closest('.info-pop')) closeAll(null); return; }
+    const pop = document.getElementById(b.getAttribute('aria-controls')), open = b.getAttribute('aria-expanded') !== 'true';
+    closeAll(b); b.setAttribute('aria-expanded', String(open)); pop.hidden = !open;
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(null); });
+  window.addEventListener('hashchange', function () { closeAll(null); });
 })();
 </script>
 
